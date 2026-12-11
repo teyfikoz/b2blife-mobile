@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     padding: Spacing.xs,
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: Colors.navy,
