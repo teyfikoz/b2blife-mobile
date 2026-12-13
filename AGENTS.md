@@ -29,10 +29,13 @@ Run lint and typecheck before declaring any task done.
 - Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 - Docs: https://docs.expo.dev/router/introduction.md
 
-## Building with EAS
+## Building Locally (HARD RULE: EAS CLOUD BUILD IS FORBIDDEN)
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- **NEVER run `eas build` or `eas submit` in the cloud.** All iOS and Android builds MUST be produced locally using Xcode (`xcodebuild`) and Android SDK (`./gradlew bundleRelease`).
+- **Canonical Identity:** App Name: `B2BLife` | Bundle/Package ID: `com.b2blife.app` | ASC App ID: `6845955391` (`teyfikoz@yahoo.com`) | Google Play Console: `teyfikkozz@gmail.com` (`7767256680850402125`).
+- **Monetization & Apple 3.1.1 Rules:**
+  - **NO BANNER ADS** (never add banner ads; only optional Rewarded Video via Appodeal is permitted for free-tier unlocks).
+  - **NEVER open external Paddle checkout links inside the iOS binary** (violates Apple Guideline 3.1.1). Keep Paddle on `https://b2blife.com` web (multiplatform sign-in) and use native Apple/Google IAP for in-app purchases.
 
 ## Rules
 
