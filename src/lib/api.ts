@@ -1,22 +1,34 @@
 const BASE_URL = 'https://b2blife.com';
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const url = `${BASE_URL}${path}`;
-  const res = await fetch(url, {
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-    ...options,
-  });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`${res.status}: ${text.slice(0, 200)}`);
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super(status === 401 ? 'Sign in required' : 'Request failed (' + status + ')');
+    this.status = status;
   }
+}
 
-  return res.json();
+async function request<T>(path: string, options?: RequestInit & { timeoutMs?: number }): Promise<T> {
+  const url = `${BASE_URL}${path}`;
+  const { timeoutMs = 20000, ...fetchOptions } = options ?? {};
+  const controller = new AbortController();
+  const timer = timeoutMs ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const res = await fetch(url, {
+      ...fetchOptions,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        ...fetchOptions.headers,
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new ApiError(res.status);
+    if (res.status === 204) return undefined as T;
+    return await res.json();
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export interface LandingStats {
@@ -45,22 +57,28 @@ export interface AgentStatus {
 
 export interface AgentInfo {
   id: string;
-  name: string;
+  name?: string;
+  label?: string;
   description: string;
-  status: string;
-  category: string;
+  status?: string;
+  active?: boolean;
+  category?: string;
 }
 
 export interface Signal {
   id: number;
   company_id: number;
   company_name: string;
+  company_slug?: string;
   signal_type: string;
   title: string;
   summary: string;
   confidence_score: number;
   detected_at: string;
   source_url?: string;
+  source?: string;
+  category?: string;
+  severity?: string;
 }
 
 export interface WatchlistItem {
@@ -83,7 +101,7 @@ export const api = {
   getLandingStats: () => request<LandingStats>('/api/stats/landing'),
 
   discoverCompanies: (query: string, sector?: string, country?: string) =>
-    request<Company[]>('/intelligence/discover', {
+    request<Company[]>('/api/mobile/discover', {
       method: 'POST',
       body: JSON.stringify({ query, sector, country }),
     }),
@@ -119,9 +137,32 @@ export const api = {
 
   getDigest: () =>
     request<{ digest: string; generated_at: string }>('/api/v1/founder-signal/digest'),
+
+  runAgent: (agentId: string, input: string) =>
+    request<{ result?: string; reply?: string }>('/api/mobile/agent/run', {
+      method: 'POST',
+      body: JSON.stringify({ agent_id: agentId, input }),
+    }),
+};
+
+export const ai = {
+  chat: (message: string, companySlug?: string) =>
+    request<{ reply: string }>('/api/mobile/ai/chat', {
+      method: 'POST',
+      body: JSON.stringify({ message, company_slug: companySlug }),
+      timeoutMs: 60_000,
+    }),
+
+  searchInsight: (query: string, companyNames: string[]) =>
+    request<{ reply: string }>('/api/mobile/ai/search-insight', {
+      method: 'POST',
+      body: JSON.stringify({ query, company_names: companyNames }),
+      timeoutMs: 60_000,
+    }),
 };
 
 export const webUrl = {
+  privacyPolicy: () => `${BASE_URL}/legal/privacy`,
   intelligence: () => `${BASE_URL}/intelligence`,
   company: (slug: string) => `${BASE_URL}/intelligence/company/${slug}`,
   agents: () => `${BASE_URL}/agents`,

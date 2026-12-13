@@ -39,3 +39,10 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Local release material
+/build/
+/fastlane/.env*
+/fastlane/*service-account*.json
+/fastlane/report.xml
+/fastlane/screenshots/

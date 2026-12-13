@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   View,
   TextInput,
@@ -7,7 +7,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colors, Spacing, Radius, Typography } from '../lib/theme';
+import { Spacing, Radius, Typography } from '../lib/theme';
+import { useTheme } from '../lib/ThemeContext';
 
 interface SearchBarProps {
   placeholder: string;
@@ -26,13 +27,14 @@ export function SearchBar({
   loading,
   autoFocus,
 }: SearchBarProps) {
+  const { colors } = useTheme();
   return (
-    <View style={styles.container}>
-      <Ionicons name="search" size={18} color={Colors.gray400} style={styles.icon} />
+    <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.surfaceBorder }]}>
+      <Ionicons name="search" size={18} color={colors.textMuted} style={styles.icon} />
       <TextInput
-        style={styles.input}
+        style={[styles.input, { color: colors.textPrimary }]}
         placeholder={placeholder}
-        placeholderTextColor={Colors.gray500}
+        placeholderTextColor={colors.textMuted}
         value={value}
         onChangeText={onChangeText}
         onSubmitEditing={onSubmit}
@@ -40,13 +42,13 @@ export function SearchBar({
         autoCapitalize="none"
         autoCorrect={false}
         autoFocus={autoFocus}
-        selectionColor={Colors.blue}
+        selectionColor={colors.accent}
       />
       {loading ? (
-        <ActivityIndicator size="small" color={Colors.blue} style={styles.action} />
+        <ActivityIndicator size="small" color={colors.accent} style={styles.action} />
       ) : value.length > 0 ? (
-        <TouchableOpacity onPress={() => onChangeText('')} style={styles.action} hitSlop={8}>
-          <Ionicons name="close-circle" size={18} color={Colors.gray500} />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => onChangeText('')} style={styles.action} hitSlop={8}>
+          <Ionicons name="close-circle" size={18} color={colors.textMuted} />
         </TouchableOpacity>
       ) : null}
     </View>
@@ -57,20 +59,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: Colors.navyLight,
     borderRadius: Radius.lg,
     borderWidth: 1,
-    borderColor: Colors.surfaceBorder,
     paddingHorizontal: Spacing.md,
     height: 46,
   },
-  icon: {
-    marginRight: Spacing.sm,
-  },
+  icon: { marginRight: Spacing.sm },
   input: {
     flex: 1,
     fontSize: Typography.base,
-    color: Colors.white,
     paddingVertical: 0,
   },
   action: {

@@ -6,6 +6,27 @@ const STORAGE_KEY = 'b2blife_lang';
 
 const translations = {
   en: {
+    mode: 'Display mode',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+    color_theme: 'Color theme',
+    price_hint: 'View plans and upgrade',
+    blog_hint: 'Insights and updates',
+    guide_hint: 'How to use B2BLife',
+    link_title: 'Open link',
+    filters: 'Filters',
+    sector: 'Sector',
+    country: 'Country',
+    apply_filters: 'Apply Filters',
+    intel_search: 'Intelligence Search',
+    analyzing: 'Analyzing companies…',
+    intel_summary: 'Search by company name, domain, sector, or location for AI-powered intelligence.',
+    network_error: 'Unable to load data. Check your connection and try again.',
+    session_needed: 'FounderSignal requires a signed-in session. Continue on the B2BLife website with your account.',
+    search_hint: 'Try a different name, domain, or sector',
+    appearance: 'Appearance', account: 'Account', support: 'Support',
+    privacy: 'Privacy Policy', terms: 'Terms of Service',
     // Tabs
     tab_home: 'Discover',
     tab_intel: 'Intelligence',
@@ -68,6 +89,27 @@ const translations = {
     view_all: 'View all',
   },
   tr: {
+    mode: 'Ekran modu',
+    system: 'Sistem',
+    light: 'Açık',
+    dark: 'Koyu',
+    color_theme: 'Renk teması',
+    price_hint: 'Planları inceleyin',
+    blog_hint: 'Analizler ve yenilikler',
+    guide_hint: 'B2BLife nasıl kullanılır?',
+    link_title: 'Bağlantıyı aç',
+    filters: 'Filtreler',
+    sector: 'Sektör',
+    country: 'Ülke',
+    apply_filters: 'Filtreleri Uygula',
+    intel_search: 'İstihbarat Araması',
+    analyzing: 'Şirketler analiz ediliyor…',
+    intel_summary: 'Şirket adı, alan adı, sektör veya konuma göre arayın.',
+    network_error: 'Veriler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.',
+    session_needed: 'FounderSignal için oturum açmanız gerekiyor. B2BLife web sitesinde hesabınızla devam edin.',
+    search_hint: 'Farklı bir ad, alan adı veya sektör deneyin',
+    appearance: 'Görünüm', account: 'Hesap', support: 'Destek',
+    privacy: 'Gizlilik Politikası', terms: 'Kullanım Koşulları',
     tab_home: 'Keşfet',
     tab_intel: 'İstihbarat',
     tab_agents: 'Ajanlar',
@@ -126,6 +168,13 @@ const translations = {
 
 type TranslationKeys = keyof typeof translations.en;
 
+const listeners = new Set<() => void>();
+
+export function subscribeLanguage(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
 let currentLang: Lang = 'en';
 
 export async function loadLang(): Promise<Lang> {
@@ -140,6 +189,7 @@ export async function loadLang(): Promise<Lang> {
 
 export async function setLang(lang: Lang): Promise<void> {
   currentLang = lang;
+  listeners.forEach(listener => listener());
   try {
     await AsyncStorage.setItem(STORAGE_KEY, lang);
   } catch {}
